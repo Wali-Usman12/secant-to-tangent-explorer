@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secant-to-Tangent: Interactive Derivative Explorer</title>
+  <meta
+    name="description"
+    content="Interactive Calculus explorer demonstrating how a secant line approaches a tangent line as h approaches zero, with live difference quotient calculations and graphs."
+  />
+  <meta property="og:title" content="Secant-to-Tangent: Interactive Derivative Explorer" />
+  <meta
+    property="og:description"
+    content="Explore the connection between secant lines, tangent lines, difference quotients, and derivatives interactively."
+  />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header" id="home">
+    <div class="container nav-container">
+      <a href="#home" class="brand-link" aria-label="Secant-to-Tangent Home">
+        <img src="assets/favicon.svg" alt="Secant-to-Tangent curve and tangent logo" class="brand-logo" width="32" height="32" />
+        <span class="brand-name">Secant-to-Tangent</span>
+      </a>
+
+      <button
+        type="button"
+        id="nav-toggle"
+        class="nav-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+      >
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+        <span class="hamburger-bar"></span>
+      </button>
+
+      <nav id="nav-menu" class="nav-menu" aria-label="Primary navigation">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#explorer" class="nav-link">Graph Explorer</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#examples" class="nav-link">Examples</a>
+        <a href="#about" class="nav-link">About Project</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-inner">
+        <h1>Secant-to-Tangent: Interactive Derivative Explorer</h1>
+        <p class="hero-subtitle">
+          Explore the connection between secant lines and tangent lines. Change h, observe the graph, and understand how the derivative represents the instantaneous rate of change.
+        </p>
+        <div class="hero-actions">
+          <a href="#explorer" class="btn btn-primary">Open Graph Explorer</a>
+          <a href="#how-it-works" class="btn btn-secondary">How It Works</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Graph Explorer -->
+    <section id="explorer" class="explorer-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Interactive Graph Explorer</h2>
+          <p class="section-note">
+            Select a function, set point <strong>a</strong>, and vary step <strong>h</strong> to see how the secant line through A and B approaches the tangent line at A. All trigonometric functions use <strong>radians</strong>.
+          </p>
+        </div>
+
+        <div class="explorer-layout">
+          <!-- Left / Top: Graph Canvas & Toolbar -->
+          <div class="graph-column">
+            <div class="graph-toolbar" role="toolbar" aria-label="Graph playback and zoom controls">
+              <div class="toolbar-group">
+                <button type="button" id="btn-play" class="btn btn-primary btn-sm">Play</button>
+                <button type="button" id="btn-pause" class="btn btn-secondary btn-sm" disabled>Pause</button>
+                <button type="button" id="btn-reset" class="btn btn-secondary btn-sm">Reset</button>
+              </div>
+              <div class="toolbar-group">
+                <button type="button" id="btn-zoom-in" class="btn btn-outline btn-sm" aria-label="Zoom in">Zoom In</button>
+                <button type="button" id="btn-zoom-out" class="btn btn-outline btn-sm" aria-label="Zoom out">Zoom Out</button>
+                <button type="button" id="btn-reset-view" class="btn btn-outline btn-sm">Reset View</button>
+              </div>
+            </div>
+
+            <div class="graph-canvas-wrapper">
+              <canvas
+                id="main-graph-canvas"
+                aria-label="Interactive mathematical graph showing function f(x), point A, point B, secant line, and tangent line"
+              ></canvas>
+            </div>
+
+            <div class="graph-legend" aria-label="Graph legend">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-curve"></span>
+                Function f(x)
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-secant"></span>
+                Secant line (through A and B)
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-tangent"></span>
+                Tangent line at A
+              </span>
+            </div>
+
+            <div id="graph-status-banner" class="status-banner is-hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Right / Bottom: Controls & Live Calculations -->
+          <div class="controls-column">
+            <!-- Function Selector -->
+            <div class="control-block">
+              <div class="control-header">
+                <label class="control-label">Function f(x)</label>
+                <span id="deriv-formula-badge" class="formula-tag">f'(x) = 2x</span>
+              </div>
+              <div id="fn-selector" class="fn-grid" role="group" aria-label="Select mathematical function">
+                <button type="button" class="fn-btn is-active" data-fn="x2" aria-pressed="true">x²</button>
+                <button type="button" class="fn-btn" data-fn="x3" aria-pressed="false">x³</button>
+                <button type="button" class="fn-btn" data-fn="sin" aria-pressed="false">sin(x)</button>
+                <button type="button" class="fn-btn" data-fn="cos" aria-pressed="false">cos(x)</button>
+                <button type="button" class="fn-btn" data-fn="exp" aria-pressed="false">eˣ</button>
+                <button type="button" class="fn-btn" data-fn="ln" aria-pressed="false">ln(x)</button>
+                <button type="button" class="fn-btn" data-fn="sqrt" aria-pressed="false">√x</button>
+                <button type="button" class="fn-btn" data-fn="inv" aria-pressed="false">1/x</button>
+              </div>
+              <p id="domain-info" class="helper-text">Domain: All real numbers (−∞, ∞)</p>
+            </div>
+
+            <!-- Point a Selector -->
+            <div class="control-block">
+              <div class="control-row-top">
+                <label for="a-input" class="control-label">Point a (fixed anchor A = (a, f(a)))</label>
+                <input
+                  type="number"
+                  id="a-input"
+                  class="num-input"
+                  step="0.1"
+                  value="1"
+                  aria-label="Numeric value for point a"
+                />
+              </div>
+              <input
+                type="range"
+                id="a-slider"
+                class="range-slider"
+                min="-3"
+                max="3"
+                step="0.05"
+                value="1"
+                aria-label="Slider for point a"
+              />
+            </div>
+
+            <!-- Step h Selector -->
+            <div class="control-block">
+              <div class="control-row-top">
+                <label for="h-input" class="control-label">Step h (B = (a + h, f(a + h)))</label>
+                <input
+                  type="number"
+                  id="h-input"
+                  class="num-input"
+                  step="0.01"
+                  value="1"
+                  aria-label="Numeric value for step h"
+                />
+              </div>
+              <input
+                type="range"
+                id="h-slider"
+                class="range-slider"
+                min="-2"
+                max="2"
+                step="0.01"
+                value="1"
+                aria-label="Slider for step h"
+              />
+              <div class="h-presets" role="group" aria-label="Quick values for h">
+                <button type="button" class="h-preset-btn" data-h="-1">−1</button>
+                <button type="button" class="h-preset-btn" data-h="-0.5">−0.5</button>
+                <button type="button" class="h-preset-btn" data-h="-0.1">−0.1</button>
+                <button type="button" class="h-preset-btn" data-h="0">0</button>
+                <button type="button" class="h-preset-btn" data-h="0.01">0.01</button>
+                <button type="button" class="h-preset-btn" data-h="0.1">0.1</button>
+                <button type="button" class="h-preset-btn" data-h="0.5">0.5</button>
+                <button type="button" class="h-preset-btn" data-h="1">1</button>
+              </div>
+            </div>
+
+            <!-- Live Mathematical Calculations -->
+            <div class="calc-panel">
+              <h3>Live Mathematical Calculations</h3>
+
+              <div class="formula-box">
+                <div class="formula-row">
+                  <span class="formula-name">Difference Quotient:</span>
+                  <span class="formula-math">[f(a + h) − f(a)] / h</span>
+                </div>
+                <div class="formula-row">
+                  <span class="formula-name">Derivative Definition:</span>
+                  <span class="formula-math">f'(a) = lim<sub>h→0</sub> [f(a + h) − f(a)] / h</span>
+                </div>
+                <div class="formula-row">
+                  <span class="formula-name">Tangent Line:</span>
+                  <span class="formula-math">y − f(a) = f'(a)(x − a)</span>
+                </div>
+              </div>
+
+              <dl class="values-grid">
+                <div class="value-item">
+                  <dt>f(a)</dt>
+                  <dd id="val-fa">1</dd>
+                </div>
+                <div class="value-item">
+                  <dt>f(a + h)</dt>
+                  <dd id="val-fah">4</dd>
+                </div>
+                <div class="value-item">
+                  <dt>h</dt>
+                  <dd id="val-h">1</dd>
+                </div>
+                <div class="value-item highlight-secant">
+                  <dt>Difference Quotient (Secant Slope)</dt>
+                  <dd id="val-dq">3</dd>
+                </div>
+                <div class="value-item highlight-tangent">
+                  <dt>Analytical Derivative f'(a) (Tangent Slope)</dt>
+                  <dd id="val-deriv">2</dd>
+                </div>
+                <div class="value-item full-width">
+                  <dt>Tangent Line Equation</dt>
+                  <dd>
+                    <span id="val-tangent-ps">y − 1 = 2(x − 1)</span>
+                    <span class="eq-sep">→</span>
+                    <strong id="val-tangent-si">y = 2x − 1</strong>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <!-- Difference Quotient Table -->
+        <div class="table-section">
+          <div class="table-header">
+            <h3>Difference Quotient Table as h Approaches Zero</h3>
+            <p class="helper-text">
+              Each row computes [f(a + h) − f(a)] / h for the currently selected function and point a. Click any row to apply that h value to the graph.
+            </p>
+          </div>
+          <div class="table-scroll">
+            <table class="dq-table">
+              <thead>
+                <tr>
+                  <th scope="col">h</th>
+                  <th scope="col">a + h</th>
+                  <th scope="col">Difference Quotient [f(a + h) − f(a)] / h</th>
+                </tr>
+              </thead>
+              <tbody id="dq-table-body">
+                <!-- Populated dynamically by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="how-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>How It Works</h2>
+          <p class="section-note">
+            Understanding how average rate of change turns into instantaneous rate of change.
+          </p>
+        </div>
+
+        <div class="concepts-grid">
+          <article class="concept-item">
+            <h3>1. What is a secant line?</h3>
+            <p>
+              A secant line is a straight line that cuts through two distinct points on a curve: <code>A = (a, f(a))</code> and <code>B = (a + h, f(a + h))</code>. Its slope measures the <strong>average rate of change</strong> of the function between those two points.
+            </p>
+          </article>
+
+          <article class="concept-item">
+            <h3>2. What is a tangent line?</h3>
+            <p>
+              A tangent line touches the curve at a single point <code>A = (a, f(a))</code> and has the exact same direction as the curve at that instant. Its slope represents the <strong>instantaneous rate of change</strong> at <code>x = a</code>.
+            </p>
+          </article>
+
+          <article class="concept-item">
+            <h3>3. What is the difference quotient?</h3>
+            <p>
+              The difference quotient is the slope formula applied to points A and B:
+              <code>m<sub>sec</sub> = [f(a + h) − f(a)] / h</code>.
+              Here, <code>f(a + h) − f(a)</code> is the vertical rise, and <code>h</code> is the horizontal run.
+            </p>
+          </article>
+
+          <article class="concept-item">
+            <h3>4. What does h represent?</h3>
+            <p>
+              The variable <code>h</code> is the horizontal distance from <code>a</code> to <code>a + h</code>. When <code>h &gt; 0</code>, point B is to the right of A; when <code>h &lt; 0</code>, point B is to the left of A.
+            </p>
+          </article>
+
+          <article class="concept-item">
+            <h3>5. What happens when h approaches zero?</h3>
+            <p>
+              As <code>h → 0</code>, point B slides along the curve closer and closer to point A. The secant line rotates around A and settles onto the tangent line. We cannot set <code>h = 0</code> directly in the fraction because division by zero is undefined, so we take the limit.
+            </p>
+          </article>
+
+          <article class="concept-item">
+            <h3>6. What is a derivative?</h3>
+            <p>
+              The derivative of <code>f</code> at <code>a</code>, written <code>f'(a)</code>, is the limit of the difference quotient as <code>h</code> approaches zero:
+              <code>f'(a) = lim<sub>h→0</sub> [f(a + h) − f(a)] / h</code>.
+            </p>
+          </article>
+
+          <article class="concept-item concept-wide">
+            <h3>7. How is the derivative related to the slope of a tangent line?</h3>
+            <p>
+              The value of <code>f'(a)</code> <strong>is</strong> the slope of the tangent line at <code>(a, f(a))</code>. Once you know <code>f(a)</code> and <code>f'(a)</code>, the tangent line equation follows directly from point-slope form: <code>y − f(a) = f'(a)(x − a)</code>.
+            </p>
+          </article>
+        </div>
+
+        <!-- Worked Example -->
+        <div class="worked-example">
+          <div class="worked-text">
+            <h3>Worked Example: f(x) = x² at a = 2</h3>
+            <ol class="steps-list">
+              <li>
+                <strong>Evaluate at the anchor point:</strong>
+                <code>f(2) = 2² = 4</code>, so <code>A = (2, 4)</code>.
+              </li>
+              <li>
+                <strong>Evaluate at the nearby point:</strong>
+                <code>f(2 + h) = (2 + h)² = 4 + 4h + h²</code>.
+              </li>
+              <li>
+                <strong>Form the difference quotient:</strong>
+                <code>[(2 + h)² − 4] / h = (4 + 4h + h² − 4) / h</code>.
+              </li>
+              <li>
+                <strong>Simplify (for h ≠ 0):</strong>
+                <code>(4h + h²) / h = 4 + h</code>.
+              </li>
+              <li>
+                <strong>Take the limit as h → 0:</strong>
+                <code>f'(2) = lim<sub>h→0</sub> (4 + h) = 4</code>.
+              </li>
+              <li>
+                <strong>Write the tangent line equation:</strong>
+                <code>y − 4 = 4(x − 2)</code>, which simplifies to <code>y = 4x − 4</code>.
+              </li>
+            </ol>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-load-example
+              data-fn="x2"
+              data-a="2"
+              data-h="1"
+            >
+              Load f(x) = x², a = 2 in Explorer
+            </button>
+          </div>
+          <div class="worked-visual">
+            <div class="worked-canvas-wrapper">
+              <canvas
+                id="worked-graph-canvas"
+                aria-label="Graph of worked example f(x) = x squared at a = 2 with secant and tangent lines"
+              ></canvas>
+            </div>
+            <p class="caption-text">
+              Visualizing f(x) = x² at A = (2, 4) with B = (3, 9) for h = 1. The secant slope is 5, while the tangent slope is f'(2) = 4.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Examples Section -->
+    <section id="examples" class="examples-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Interactive Examples</h2>
+          <p class="section-note">
+            Open any example below to load its function, point a, and step h directly into the Graph Explorer.
+          </p>
+        </div>
+
+        <div class="examples-grid">
+          <article class="example-card">
+            <h3>Cubic Curve: f(x) = x³</h3>
+            <p>Explore how the slope changes rapidly at <code>a = 1</code> where <code>f'(1) = 3</code>.</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-example data-fn="x3" data-a="1" data-h="0.8">
+              Open in Graph Explorer
+            </button>
+          </article>
+
+          <article class="example-card">
+            <h3>Sine Wave: f(x) = sin(x)</h3>
+            <p>Observe <code>a = 0</code> (radians), where the tangent slope is <code>cos(0) = 1</code>.</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-example data-fn="sin" data-a="0" data-h="1">
+              Open in Graph Explorer
+            </button>
+          </article>
+
+          <article class="example-card">
+            <h3>Exponential: f(x) = eˣ</h3>
+            <p>At <code>a = 0</code>, both the function value and its derivative equal <code>1</code>.</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-example data-fn="exp" data-a="0" data-h="1">
+              Open in Graph Explorer
+            </button>
+          </article>
+
+          <article class="example-card">
+            <h3>Natural Logarithm: f(x) = ln(x)</h3>
+            <p>Test domain boundaries (<code>x &gt; 0</code>) around <code>a = 1</code> where <code>f'(1) = 1</code>.</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-example data-fn="ln" data-a="1" data-h="1">
+              Open in Graph Explorer
+            </button>
+          </article>
+
+          <article class="example-card">
+            <h3>Square Root: f(x) = √x</h3>
+            <p>Explore <code>a = 4</code> where <code>f(4) = 2</code> and <code>f'(4) = 1/4 = 0.25</code>.</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-example data-fn="sqrt" data-a="4" data-h="1">
+              Open in Graph Explorer
+            </button>
+          </article>
+
+          <article class="example-card">
+            <h3>Reciprocal: f(x) = 1/x</h3>
+            <p>See negative slope <code>f'(1) = −1</code> and how the graph respects the asymptote at <code>x = 0</code>.</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-example data-fn="inv" data-a="1" data-h="0.5">
+              Open in Graph Explorer
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Project Information -->
+    <section id="about" class="about-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>About Project</h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-details">
+            <dl class="about-dl">
+              <div class="about-row">
+                <dt>Project Title</dt>
+                <dd>Secant-to-Tangent: An Interactive Web Explorer for the Derivative</dd>
+              </div>
+              <div class="about-row">
+                <dt>Course Group</dt>
+                <dd>Calculus Group 4</dd>
+              </div>
+              <div class="about-row">
+                <dt>University</dt>
+                <dd>Green International University</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="about-members">
+            <h3>Group Members</h3>
+            <ul class="members-list">
+              <li>Khadija Sehar</li>
+              <li>Wali Usman</li>
+              <li>Areeba Ashraf</li>
+              <li>Habibullah</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Secant-to-Tangent: An Interactive Web Explorer for the Derivative</p>
+      <p>Calculus Group 4 — Green International University</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

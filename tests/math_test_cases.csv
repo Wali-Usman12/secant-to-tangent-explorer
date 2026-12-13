@@ -1,0 +1,19 @@
+test_id,function,a,h,f_a,f_a_plus_h,analytical_deriv,sympy_deriv,difference_quotient,limit_behavior,tangent_line,domain_status,result,notes
+TC-01,x2,2,1,4.000000,9.000000,4.000000,4.000000,5.000000,Converges to f'(a) as h->0,y = 4.000000x + (-4.000000),Valid,PASS,"Worked example f(x)=x^2 at a=2, h=1"
+TC-02,x2,2,0.01,4.000000,4.040100,4.000000,4.000000,4.010000,Converges to f'(a) as h->0,y = 4.000000x + (-4.000000),Valid,PASS,"f(x)=x^2 at a=2, small positive h=0.01"
+TC-03,x2,-1.5,-0.1,2.250000,2.560000,-3.000000,-3.000000,-3.100000,Converges to f'(a) as h->0,y = -3.000000x + (-2.250000),Valid,PASS,"f(x)=x^2 at negative a=-1.5, negative h=-0.1"
+TC-04,x2,1,0,1.000000,1.000000,2.000000,2.000000,Undefined (h=0); limit=f'(a),Converges to f'(a) as h->0,y = 2.000000x + (-1.000000),Valid,PASS,"Edge case h=0: limit equals f'(1)=2, no div-by-zero"
+TC-05,x3,1,0.5,1.000000,3.375000,3.000000,3.000000,4.750000,Converges to f'(a) as h->0,y = 3.000000x + (-2.000000),Valid,PASS,"f(x)=x^3 at a=1, h=0.5"
+TC-06,x3,-2,0.001,-8.000000,-7.988006,12.000000,12.000000,11.994001,Converges to f'(a) as h->0,y = 12.000000x + (16.000000),Valid,PASS,"f(x)=x^3 at a=-2, very small h=0.001"
+TC-07,sin,0,0.1,0.000000,0.099833,1.000000,1.000000,0.998334,Converges to f'(a) as h->0,y = 1.000000x + (0.000000),Valid,PASS,"f(x)=sin(x) in radians at a=0, h=0.1"
+TC-08,sin,1.0472,-0.05,0.866025,0.839954,0.500000,0.500000,0.521438,Converges to f'(a) as h->0,y = 0.500000x + (0.342427),Valid,PASS,"f(x)=sin(x) in radians at a=pi/3, h=-0.05"
+TC-09,cos,0,0.5,1.000000,0.877583,-0.000000,0.000000,-0.244835,Converges to f'(a) as h->0,y = -0.000000x + (1.000000),Valid,PASS,"f(x)=cos(x) in radians at a=0, h=0.5"
+TC-10,cos,0.785398,0.01,0.707107,0.700000,-0.707107,-0.707107,-0.710631,Converges to f'(a) as h->0,y = -0.707107x + (1.262467),Valid,PASS,"f(x)=cos(x) in radians at a=pi/4, h=0.01"
+TC-11,exp,0,0.1,1.000000,1.105171,1.000000,1.000000,1.051709,Converges to f'(a) as h->0,y = 1.000000x + (1.000000),Valid,PASS,"f(x)=e^x at a=0, h=0.1"
+TC-12,exp,1,-0.01,2.718282,2.691234,2.718282,2.718282,2.704736,Converges to f'(a) as h->0,y = 2.718282x + (0.000000),Valid,PASS,"f(x)=e^x at a=1, h=-0.01"
+TC-13,ln,1,0.5,0.000000,0.405465,1.000000,1.000000,0.810930,Converges to f'(a) as h->0,y = 1.000000x + (-1.000000),Valid,PASS,"f(x)=ln(x) at a=1, h=0.5"
+TC-14,ln,0.5,-0.6,-0.693147,Undefined (domain),2.000000,2.000000,Undefined,a+h domain restriction enforced,y = 2.000000x + (-1.693147),Blocked a+h as expected,PASS,Domain restriction: ln(0.5 - 0.6) = ln(-0.1) invalid
+TC-15,sqrt,4,0.1,2.000000,2.024846,0.250000,0.250000,0.248457,Converges to f'(a) as h->0,y = 0.250000x + (1.000000),Valid,PASS,"f(x)=sqrt(x) at a=4, h=0.1"
+TC-16,sqrt,0,0.5,0.000000,0.707107,Undefined,Undefined,1.414214,f'(a) undefined at boundary,Undefined (derivative domain),Valid,PASS,"Domain edge: sqrt(0)=0 valid, f'(0) undefined"
+TC-17,inv,1,0.25,1.000000,0.800000,-1.000000,-1.000000,-0.800000,Converges to f'(a) as h->0,y = -1.000000x + (2.000000),Valid,PASS,"f(x)=1/x at a=1, h=0.25"
+TC-18,inv,0,1,Undefined (domain),Undefined,Undefined,zoo,Undefined,Domain restriction enforced,Undefined,Blocked as expected,PASS,Domain restriction: 1/x at a=0 undefined
